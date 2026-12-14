@@ -8,6 +8,26 @@ Third-party booking and shopping portals routinely display total stay prices in 
 
 This repository generalizes three real-world personal Chrome extensions into one modular, zero-build starter. You can load it unpacked in 30 seconds, test it against a local mock page, and adapt it to any site by swapping a JSON rule config—without touching the DOM engine in `src/content.js`.
 
+## Real-World Inspiration
+
+This unified starter grew out of three personal browser extensions built to fix everyday friction on travel and rewards portals:
+
+- **Hopper-style booking portals:** Injecting local INR currency conversions, per-night hotel math, and inline filters where foreign currencies and total-stay pricing slow down comparisons.
+- **SmartBuy-style deal & rewards portals:** Surfacing effective net yield, monthly accelerated-points cap warnings, and fine-print exclusion tags directly on listing cards.
+- **Thai Airways (Royal Orchid Plus) & airline redemption forms:** Auto-filling repetitive passenger and search fields and highlighting award availability without manually re-entering details across searches.
+
+## What Works Well vs. Caveats
+
+**What works well:**
+- Instant client-side math with zero backend or API costs.
+- Strict local storage (`chrome.storage.local` only) with zero external network requests.
+- Resilient `MutationObserver` badge stamping (`data-portal-lens-injected`) that avoids duplicate overlays across dynamic search results and infinite scroll.
+
+**Honest caveats:**
+- **DOM selector drift:** Travel and bank portals frequently update their HTML and CSS class names. When a layout changes, selectors in your JSON preset need a quick 2-minute refresh using `PROMPTS.md`.
+- **Manual rate & cap inputs:** Because the extension makes zero external API calls for privacy, FX rates, markup percentages, and monthly cap headroom are entered manually in the popup rather than fetched live.
+- **Opt-in permissions:** `manifest.json` ships with placeholder domains by default so you explicitly add only the portal URLs you trust.
+
 ## Screenshots
 
 ![Before and After Overlay](docs/before-after.png)
