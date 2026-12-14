@@ -1,0 +1,62 @@
+{
+  "presetId": "portal-currency-and-per-night",
+  "presetName": "Currency & Per-Night Math",
+  "enabled": true,
+  "cardSelector": ".listing-card",
+  "badgeTargetSelector": ".listing-title",
+  "currency": {
+    "enabled": true,
+    "priceRegex": "(?:US)?\\$\\s?(\\d{1,3}(?:,\\d{3})*(?:\\.\\d{1,2})?)",
+    "targetLocale": "en-IN",
+    "targetCurrency": "INR",
+    "fxRate": 84.5,
+    "markupPct": 3.5,
+    "minConvertThreshold": 10
+  },
+  "unitMath": {
+    "enabled": true,
+    "unitLabel": "night",
+    "defaultUnits": 1,
+    "checkInParam": "checkInDate",
+    "checkOutParam": "checkOutDate",
+    "cardUnitRegex": "(\\d+)\\s+nights?"
+  },
+  "savings": {
+    "enabled": true,
+    "returnPct": 12.0,
+    "monthlyCap": 50000,
+    "label": "Est. Portal Return"
+  },
+  "filters": {
+    "hideExcluded": false,
+    "selectedTag": "all",
+    "maxUnitCost": ""
+  },
+  "tagRules": [
+    {
+      "id": "multiplier-5x",
+      "label": "5X Multiplier",
+      "pattern": "\\b(partner chain|featured collection|preferred tier)\\b",
+      "flags": "i",
+      "tone": "info",
+      "exclude": false
+    },
+    {
+      "id": "transfer-bonus",
+      "label": "Transfer Bonus",
+      "pattern": "\\b(points eligible|flexible rate|member rate)\\b",
+      "flags": "i",
+      "tone": "success",
+      "exclude": false
+    },
+    {
+      "id": "exclusion-warning",
+      "label": "Exclusion Warning",
+      "pattern": "\\b(non-refundable|prepaid voucher|excluded from points|sold out)\\b",
+      "flags": "i",
+      "tone": "danger",
+      "exclude": true
+    }
+  ],
+  "formHelpers": []
+}

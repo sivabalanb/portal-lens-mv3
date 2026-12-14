@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Portal Lens Settings</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      width: 330px;
+      margin: 0;
+      padding: 14px;
+      color: #0f172a;
+      background: #ffffff;
+      font-size: 12px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    h1 {
+      font-size: 14px;
+      margin: 0;
+      color: #0284c7;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field {
+      margin-bottom: 9px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: #334155;
+      font-size: 11px;
+    }
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    textarea {
+      height: 76px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      resize: vertical;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+    .toggle-row label {
+      margin: 0;
+      font-weight: 500;
+      font-size: 12px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    button {
+      flex: 1;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .status {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #065f46;
+      min-height: 15px;
+    }
+    .status.error { color: #991b1b; }
+    .divider {
+      border-top: 1px solid #e2e8f0;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Portal Lens MV3</h1>
+    <label style="display:flex;align-items:center;gap:5px;margin:0;cursor:pointer;">
+      <input type="checkbox" id="enabledToggle" />
+      <span>Enabled</span>
+    </label>
+  </header>
+
+  <div class="field">
+    <label for="presetSelect">Active Preset</label>
+    <select id="presetSelect">
+      <option value="portal-currency-and-per-night">Currency &amp; Per-Night Math</option>
+      <option value="deal-finder-and-cap-tags">Deal Finder &amp; Cap Tags</option>
+      <option value="booking-form-helper">Booking Form Helper</option>
+      <option value="custom">Custom JSON Config</option>
+    </select>
+  </div>
+
+  <div class="grid-2">
+    <div class="field">
+      <label for="fxRate">FX Rate (1 unit → local)</label>
+      <input type="number" id="fxRate" step="0.01" />
+    </div>
+    <div class="field">
+      <label for="markupPct">FX Markup (%)</label>
+      <input type="number" id="markupPct" step="0.1" />
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="field">
+      <label for="returnPct">Est. Return (%)</label>
+      <input type="number" id="returnPct" step="0.5" />
+    </div>
+    <div class="field">
+      <label for="monthlyCap">Monthly Cap</label>
+      <input type="number" id="monthlyCap" step="1000" />
+    </div>
+  </div>
+
+  <div class="toggle-row">
+    <label for="showUnitMath">Show Per-Unit / Per-Night Cost</label>
+    <input type="checkbox" id="showUnitMath" />
+  </div>
+  <div class="toggle-row">
+    <label for="showSavings">Show Net Price &amp; Cap Warnings</label>
+    <input type="checkbox" id="showSavings" />
+  </div>
+  <div class="toggle-row">
+    <label for="hideExcluded">Hide Excluded Listings</label>
+    <input type="checkbox" id="hideExcluded" />
+  </div>
+
+  <div class="btn-row">
+    <button id="saveBtn" class="btn-primary">Save Settings</button>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="field">
+    <label for="jsonBox">Rule Config JSON (Import / Export)</label>
+    <textarea id="jsonBox" placeholder="Paste JSON preset or click Export..."></textarea>
+  </div>
+  <div class="btn-row">
+    <button id="importBtn" class="btn-secondary">Import JSON</button>
+    <button id="exportBtn" class="btn-secondary">Export JSON</button>
+  </div>
+
+  <div class="status" id="statusMsg"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "presetId": "deal-finder-and-cap-tags",
+  "presetName": "Deal Finder & Cap Tags",
+  "enabled": true,
+  "cardSelector": ".listing-card",
+  "badgeTargetSelector": ".listing-title",
+  "currency": {
+    "enabled": true,
+    "priceRegex": "(?:US)?\\$\\s?(\\d{1,3}(?:,\\d{3})*(?:\\.\\d{1,2})?)",
+    "targetLocale": "en-US",
+    "targetCurrency": "USD",
+    "fxRate": 1.0,
+    "markupPct": 0.0,
+    "minConvertThreshold": 10
+  },
+  "unitMath": {
+    "enabled": true,
+    "unitLabel": "night",
+    "defaultUnits": 1,
+    "cardUnitRegex": "(\\d+)\\s+nights?"
+  },
+  "savings": {
+    "enabled": true,
+    "returnPct": 15.0,
+    "monthlyCap": 600,
+    "label": "Reward Cap Check"
+  },
+  "filters": {
+    "hideExcluded": true,
+    "selectedTag": "all",
+    "maxUnitCost": ""
+  },
+  "tagRules": [
+    {
+      "id": "partner-chain",
+      "label": "Global Partner",
+      "pattern": "\\b(partner chain|featured collection|global group)\\b",
+      "flags": "i",
+      "tone": "info",
+      "exclude": false
+    },
+    {
+      "id": "cap-alert",
+      "label": "High Spend Tier",
+      "pattern": "\\b(suite|penthouse|executive)\\b",
+      "flags": "i",
+      "tone": "warning",
+      "exclude": false
+    },
+    {
+      "id": "exclusion-warning",
+      "label": "Excluded Rate",
+      "pattern": "\\b(excluded from points|prepaid voucher|sold out)\\b",
+      "flags": "i",
+      "tone": "danger",
+      "exclude": true
+    }
+  ],
+  "formHelpers": []
+}

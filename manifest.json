@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Portal Lens (MV3 Starter)",
+  "version": "1.0.0",
+  "description": "Zero-build Chrome extension overlay for currency conversion, per-unit math, keyword/regex offer badges, quick filters, and form-field shortcuts.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.example-travel-portal.com/*"
+  ],
+  "action": {
+    "default_title": "Portal Lens Settings",
+    "default_popup": "src/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.example-travel-portal.com/*",
+        "file:///*"
+      ],
+      "js": [
+        "src/content.js"
+      ],
+      "css": [
+        "src/styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

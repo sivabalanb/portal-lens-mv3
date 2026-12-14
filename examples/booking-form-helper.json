@@ -1,0 +1,57 @@
+{
+  "presetId": "booking-form-helper",
+  "presetName": "Booking Form Helper",
+  "enabled": true,
+  "cardSelector": ".listing-card",
+  "badgeTargetSelector": ".listing-title",
+  "currency": {
+    "enabled": false,
+    "priceRegex": "(?:US)?\\$\\s?(\\d{1,3}(?:,\\d{3})*(?:\\.\\d{1,2})?)",
+    "targetLocale": "en-US",
+    "targetCurrency": "USD",
+    "fxRate": 1.0,
+    "markupPct": 0.0,
+    "minConvertThreshold": 10
+  },
+  "unitMath": {
+    "enabled": false
+  },
+  "savings": {
+    "enabled": false
+  },
+  "filters": {
+    "hideExcluded": false,
+    "selectedTag": "all",
+    "maxUnitCost": ""
+  },
+  "tagRules": [
+    {
+      "id": "flexible-rate",
+      "label": "Flexible Rate",
+      "pattern": "\\b(flexible rate|free cancellation)\\b",
+      "flags": "i",
+      "tone": "success",
+      "exclude": false
+    }
+  ],
+  "formHelpers": [
+    {
+      "label": "Apply One-Way + Points",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "#tab-one-way",
+          "activeClass": "is-active"
+        },
+        {
+          "action": "check",
+          "selector": "#toggle-redeem-points"
+        },
+        {
+          "action": "check",
+          "selector": "#radio-partner-network"
+        }
+      ]
+    }
+  ]
+}
