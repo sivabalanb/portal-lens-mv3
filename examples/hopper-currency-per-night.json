@@ -1,0 +1,101 @@
+{
+  "presetId": "hopper-currency-per-night",
+  "presetName": "Hopper: INR & Per-Night",
+  "enabled": true,
+  "cardSelector": "[data-testid*='card'], [class*='HotelCard'], [class*='FlightCard'], article",
+  "badgeTargetSelector": "h2, h3, [class*='title'], [class*='name']",
+  "currency": {
+    "enabled": true,
+    "priceRegex": "(?:US)?\\$\\s?(\\d{1,3}(?:,\\d{3})*(?:\\.\\d{1,2})?)",
+    "targetLocale": "en-IN",
+    "targetCurrency": "INR",
+    "fxRate": 92.6,
+    "markupPct": 0.0,
+    "minConvertThreshold": 15
+  },
+  "unitMath": {
+    "enabled": true,
+    "unitLabel": "night",
+    "defaultUnits": 1,
+    "checkInParam": "checkInDate",
+    "checkOutParam": "checkOutDate",
+    "cardUnitRegex": "(\\d+)\\s+nights?",
+    "explicitPerNightRegex": "per night|\\/\\s*night|nightly"
+  },
+  "savings": {
+    "enabled": true,
+    "returnPct": 44.0,
+    "monthlyCap": 75000,
+    "label": "Est. Portal Return",
+    "routeOverrides": [
+      {
+        "pathIncludes": "/air/",
+        "returnPct": 29.5
+      }
+    ]
+  },
+  "filters": {
+    "hideExcluded": false,
+    "selectedTag": "all",
+    "maxUnitCost": ""
+  },
+  "tagRules": [
+    {
+      "id": "chain-accor",
+      "label": "Accor",
+      "pattern": "\\b(novotel|mercure|pullman|sofitel|fairmont|raffles|rixos|movenpick|mövenpick|swissotel|swissôtel|ibis|grand mercure|adagio)\\b",
+      "flags": "i",
+      "tone": "info",
+      "exclude": false
+    },
+    {
+      "id": "chain-marriott",
+      "label": "Marriott",
+      "pattern": "\\b(marriott|sheraton|westin|courtyard|four points|le meridien|le méridien|jw marriott|renaissance|aloft|moxy|st\\. regis|ritz-carlton|autograph)\\b",
+      "flags": "i",
+      "tone": "info",
+      "exclude": false
+    },
+    {
+      "id": "chain-hyatt",
+      "label": "Hyatt",
+      "pattern": "\\b(hyatt|andaz|alila|grand hyatt|park hyatt|hyatt regency|hyatt place|hyatt centric)\\b",
+      "flags": "i",
+      "tone": "success",
+      "exclude": false
+    },
+    {
+      "id": "chain-ihg-hilton",
+      "label": "IHG / Hilton",
+      "pattern": "\\b(intercontinental|crowne plaza|holiday inn|voco|hilton|doubletree|conrad|waldorf|hampton)\\b",
+      "flags": "i",
+      "tone": "info",
+      "exclude": false
+    },
+    {
+      "id": "widebody-hub",
+      "label": "Widebody Likely",
+      "pattern": "\\b(A350|A380|A330|B777|B787|Dreamliner|Superjumbo|widebody)\\b",
+      "flags": "i",
+      "tone": "success",
+      "exclude": false
+    },
+    {
+      "id": "lcc-airline",
+      "label": "Low-Cost Carrier",
+      "pattern": "\\b(airasia|scoot|indigo|spicejet|akasa|vietjet|cebu pacific|peach|zipair|jetstar|ryanair|easyjet|wizz)\\b",
+      "flags": "i",
+      "tone": "warning",
+      "exclude": false
+    },
+    {
+      "id": "sold-out",
+      "label": "Sold Out",
+      "pattern": "\\bsold out\\b",
+      "flags": "i",
+      "tone": "danger",
+      "exclude": true
+    }
+  ],
+  "formHelpers": []
+}

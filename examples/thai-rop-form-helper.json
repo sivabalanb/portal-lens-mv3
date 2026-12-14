@@ -1,0 +1,83 @@
+{
+  "presetId": "thai-rop-form-helper",
+  "presetName": "Thai Airways: ROP Form Helper",
+  "enabled": true,
+  "cardSelector": ".flight-card, [class*='flight-row']",
+  "badgeTargetSelector": "h3, .airline-name",
+  "currency": {
+    "enabled": false,
+    "priceRegex": "(?:US)?\\$\\s?(\\d{1,3}(?:,\\d{3})*(?:\\.\\d{1,2})?)",
+    "targetLocale": "en-US",
+    "targetCurrency": "USD",
+    "fxRate": 1.0,
+    "markupPct": 0.0,
+    "minConvertThreshold": 10
+  },
+  "unitMath": {
+    "enabled": false
+  },
+  "savings": {
+    "enabled": false
+  },
+  "filters": {
+    "hideExcluded": false,
+    "selectedTag": "all",
+    "maxUnitCost": ""
+  },
+  "tagRules": [
+    {
+      "id": "star-alliance-award",
+      "label": "Award Eligible",
+      "pattern": "\\b(star alliance|royal orchid|award|saver)\\b",
+      "flags": "i",
+      "tone": "success",
+      "exclude": false
+    }
+  ],
+  "formHelpers": [
+    {
+      "label": "One-Way + Redeem Miles + Star Alliance",
+      "intervalMs": 250,
+      "continueOnFailure": true,
+      "steps": [
+        {
+          "action": "click",
+          "selector": "button[aria-label='Book Flight Tab One-way']",
+          "activeClass": "WjTKKjESV0YTRF1xv1MC"
+        },
+        {
+          "action": "click",
+          "selector": "button[aria-label='toggle-button Redeem Miles']",
+          "activeClass": "KhheRZLctH20YxZgeaXE"
+        },
+        {
+          "action": "selectRadioByLabel",
+          "selector": "input[type='radio'][name='region-name-One-way']",
+          "labelPattern": "star alliance"
+        }
+      ]
+    },
+    {
+      "label": "Fill Dummy Passenger Placeholders",
+      "intervalMs": 150,
+      "continueOnFailure": true,
+      "steps": [
+        {
+          "action": "setValue",
+          "selector": "input[name='firstName'], input[aria-label*='First name' i]",
+          "value": "FIRSTNAME"
+        },
+        {
+          "action": "setValue",
+          "selector": "input[name='lastName'], input[aria-label*='Last name' i]",
+          "value": "LASTNAME"
+        },
+        {
+          "action": "setValue",
+          "selector": "input[name='frequentFlyerNumber'], input[aria-label*='Membership' i]",
+          "value": "ROP_MEMBER_ID"
+        }
+      ]
+    }
+  ]
+}

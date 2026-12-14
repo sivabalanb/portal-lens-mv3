@@ -1,0 +1,80 @@
+{
+  "presetId": "smartbuy-deal-finder",
+  "presetName": "SmartBuy: Deal Finder & Cap",
+  "enabled": true,
+  "cardSelector": "div.rounded-xl.bg-white",
+  "badgeTargetSelector": "h3",
+  "currency": {
+    "enabled": true,
+    "priceRegex": "(?:₹|INR|Rs\\.?)\\s*([\\d,]+(?:\\.\\d{1,2})?)",
+    "targetLocale": "en-IN",
+    "targetCurrency": "INR",
+    "fxRate": 1.0,
+    "markupPct": 0.0,
+    "minConvertThreshold": 500
+  },
+  "unitMath": {
+    "enabled": true,
+    "unitLabel": "night",
+    "defaultUnits": 1,
+    "checkInParam": "checkInDate",
+    "checkOutParam": "checkOutDate",
+    "cardUnitRegex": "For\\s+\\d+\\s+Rooms?\\s+and\\s+(\\d+)\\s+Nights?",
+    "explicitPerNightRegex": "per night|\\/\\s*night"
+  },
+  "savings": {
+    "enabled": true,
+    "returnPct": 33.0,
+    "monthlyCap": 15000,
+    "label": "Accelerated Points Yield",
+    "routeOverrides": []
+  },
+  "filters": {
+    "hideExcluded": false,
+    "selectedTag": "all",
+    "maxUnitCost": ""
+  },
+  "tagRules": [
+    {
+      "id": "chain-accor",
+      "label": "Accor Chain",
+      "pattern": "\\b(accor|movenpick|mövenpick|novotel|ibis|pullman|sofitel|mercure|swissotel|fairmont|raffles|mgallery|adagio)\\b",
+      "flags": "i",
+      "tone": "info",
+      "exclude": false
+    },
+    {
+      "id": "chain-marriott",
+      "label": "Marriott Chain",
+      "pattern": "\\b(marriott|westin|sheraton|le meridien|st\\.? regis|ritz-carlton|courtyard|four points|aloft|jw marriott|autograph)\\b",
+      "flags": "i",
+      "tone": "info",
+      "exclude": false
+    },
+    {
+      "id": "chain-hilton-ihg-hyatt",
+      "label": "Hilton / IHG / Hyatt",
+      "pattern": "\\b(hilton|conrad|doubletree|waldorf|ihg|intercontinental|crowne plaza|holiday inn|voco|hyatt|andaz|alila)\\b",
+      "flags": "i",
+      "tone": "success",
+      "exclude": false
+    },
+    {
+      "id": "taxes-separate",
+      "label": "Taxes Separate",
+      "pattern": "taxes\\s*&\\s*fees",
+      "flags": "i",
+      "tone": "warning",
+      "exclude": false
+    },
+    {
+      "id": "exclusion-warning",
+      "label": "Excluded / Non-Refundable",
+      "pattern": "\\b(non-refundable|excluded from points|prepaid voucher|sold out)\\b",
+      "flags": "i",
+      "tone": "danger",
+      "exclude": true
+    }
+  ],
+  "formHelpers": []
+}

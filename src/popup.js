@@ -3,6 +3,9 @@
 
   const PRESET_PATHS = {
     "portal-currency-and-per-night": "examples/portal-currency-and-per-night.json",
+    "hopper-currency-per-night": "examples/hopper-currency-per-night.json",
+    "smartbuy-deal-finder": "examples/smartbuy-deal-finder.json",
+    "thai-rop-form-helper": "examples/thai-rop-form-helper.json",
     "deal-finder-and-cap-tags": "examples/deal-finder-and-cap-tags.json",
     "booking-form-helper": "examples/booking-form-helper.json"
   };

@@ -22,13 +22,15 @@
       defaultUnits: 1,
       checkInParam: "checkInDate",
       checkOutParam: "checkOutDate",
-      cardUnitRegex: "(\\d+)\\s+nights?"
+      cardUnitRegex: "(\\d+)\\s+nights?",
+      explicitPerNightRegex: "per night|\\/\\s*night|nightly"
     },
     savings: {
       enabled: true,
       returnPct: 12.0,
       monthlyCap: 50000,
-      label: "Est. Return"
+      label: "Est. Return",
+      routeOverrides: []
     },
     filters: {
       hideExcluded: false,
@@ -81,6 +83,18 @@
     };
   }
 
+  function getActiveReturnPct() {
+    const basePct = Number(activeConfig.savings?.returnPct || 0);
+    const overrides = activeConfig.savings?.routeOverrides || [];
+    const path = window.location.pathname || "";
+    for (const ov of overrides) {
+      if (ov.pathIncludes && path.includes(ov.pathIncludes)) {
+        return Number(ov.returnPct ?? basePct);
+      }
+    }
+    return basePct;
+  }
+
   function formatMoney(amount) {
     const locale = activeConfig.currency.targetLocale || "en-US";
     const currency = activeConfig.currency.targetCurrency || "USD";
@@ -101,7 +115,7 @@
       const inVal = params.get(activeConfig.unitMath.checkInParam || "checkInDate");
       const outVal = params.get(activeConfig.unitMath.checkOutParam || "checkOutDate");
       if (inVal && outVal) {
-        const diff = Math.round((new Date(outVal) - new Date(inVal)) / (1000 * 60 * 60 * 24));
+        const diff = Math.round((new Date(outVal + "T00:00:00") - new Date(inVal + "T00:00:00")) / (1000 * 60 * 60 * 24));
         if (diff >= 1 && diff <= 60) return diff;
       }
     } catch {}
@@ -150,11 +164,20 @@
       parent.tagName === "S" ||
       parent.tagName === "DEL";
 
+    const contextText = (parent.parentElement?.innerText || "").toLowerCase();
+    let isExplicitPerNight = false;
+    if (activeConfig.unitMath.explicitPerNightRegex) {
+      try {
+        isExplicitPerNight = new RegExp(activeConfig.unitMath.explicitPerNightRegex, "i").test(contextText);
+      } catch {}
+    }
+
     const card = parent.closest(activeConfig.cardSelector);
     const units = getCardUnits(card);
     const multiplier =
       Number(activeConfig.currency.fxRate || 1) *
       (1 + Number(activeConfig.currency.markupPct || 0) / 100);
+    const activeReturnPct = getActiveReturnPct();
 
     const wrapper = document.createElement("span");
     wrapper.className = "pl-price-wrap";
@@ -183,20 +206,20 @@
       wrapper.appendChild(priceSpan);
 
       if (!isStrikethrough) {
-        const unitCost = converted / units;
+        const unitCost = isExplicitPerNight ? converted : converted / units;
         if (card && !card.dataset.portalLensUnitCost) {
           card.dataset.portalLensUnitCost = String(Math.round(unitCost));
         }
 
-        if (activeConfig.unitMath.enabled && units > 1) {
+        if (activeConfig.unitMath.enabled && units > 1 && !isExplicitPerNight) {
           const unitBadge = document.createElement("span");
           unitBadge.className = "pl-pill pl-tone-info";
           unitBadge.textContent = `${formatMoney(unitCost)}/${activeConfig.unitMath.unitLabel || "unit"} (${units})`;
           wrapper.appendChild(unitBadge);
         }
 
-        if (activeConfig.savings.enabled && activeConfig.savings.returnPct > 0) {
-          const returnAmt = converted * (activeConfig.savings.returnPct / 100);
+        if (activeConfig.savings.enabled && activeReturnPct > 0) {
+          const returnAmt = converted * (activeReturnPct / 100);
           const netAmt = converted - returnAmt;
           const overCap =
             activeConfig.savings.monthlyCap > 0 && converted > activeConfig.savings.monthlyCap;
@@ -204,7 +227,7 @@
           const savBadge = document.createElement("span");
           savBadge.className = `pl-pill ${overCap ? "pl-tone-warning" : "pl-tone-success"}`;
           savBadge.textContent = `Net ${formatMoney(netAmt)} (-${formatMoney(returnAmt)})${overCap ? " ⚠️ Cap" : ""}`;
-          savBadge.title = `${activeConfig.savings.label || "Est. Return"}: ${activeConfig.savings.returnPct}%`;
+          savBadge.title = `${activeConfig.savings.label || "Est. Return"}: ${activeReturnPct}%`;
           wrapper.appendChild(savBadge);
         }
       }
@@ -314,14 +337,63 @@
     });
   }
 
+  function setNativeInputValue(el, value) {
+    const proto = el.tagName === "TEXTAREA"
+      ? window.HTMLTextAreaElement.prototype
+      : window.HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+    if (setter) {
+      setter.call(el, value);
+    } else {
+      el.value = value;
+    }
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function findRadioByLabel(selector, labelPattern) {
+    const radios = [...document.querySelectorAll(selector)];
+    let re;
+    try {
+      re = new RegExp(labelPattern, "i");
+    } catch {
+      return null;
+    }
+    return radios.find((radio) => {
+      const label = radio.id
+        ? document.querySelector(`label[for="${CSS.escape(radio.id)}"]`)
+        : radio.closest("label");
+      const txt = (label?.innerText || label?.textContent || "").trim();
+      return re.test(txt);
+    }) || null;
+  }
+
   async function runFormHelper(helper) {
     const statusEl = document.getElementById("pl-helper-status");
     const steps = Array.isArray(helper.steps) ? helper.steps : [];
+    const interval = Number(helper.intervalMs) || 250;
     let applied = 0;
+    let missing = 0;
 
     for (const step of steps) {
+      if (step.action === "selectRadioByLabel") {
+        const radio = findRadioByLabel(step.selector, step.labelPattern || "");
+        if (!radio) {
+          missing++;
+        } else if (!radio.checked && !radio.disabled) {
+          radio.click();
+          applied++;
+        }
+        await new Promise((r) => setTimeout(r, interval));
+        continue;
+      }
+
       const el = document.querySelector(step.selector);
-      if (!el) continue;
+      if (!el) {
+        missing++;
+        if (helper.continueOnFailure === false) break;
+        continue;
+      }
 
       if (step.action === "click") {
         const alreadyActive =
@@ -332,23 +404,28 @@
           applied++;
         }
       } else if (step.action === "check") {
-        if (!el.checked) {
+        if (!el.checked && !el.disabled) {
           el.click();
           applied++;
         }
       } else if (step.action === "setValue") {
-        if (el.value !== String(step.value ?? "")) {
-          el.value = String(step.value ?? "");
-          el.dispatchEvent(new Event("input", { bubbles: true }));
-          el.dispatchEvent(new Event("change", { bubbles: true }));
+        const targetVal = String(step.value ?? "");
+        if (el.value !== targetVal) {
+          setNativeInputValue(el, targetVal);
           applied++;
         }
       }
-      await new Promise((r) => setTimeout(r, 80));
+      await new Promise((r) => setTimeout(r, interval));
     }
 
     if (statusEl) {
-      statusEl.textContent = applied > 0 ? `Applied "${helper.label}" (${applied} updates)` : `"${helper.label}" already set`;
+      if (applied > 0) {
+        statusEl.textContent = `Applied "${helper.label}" (${applied} updates${missing ? `, ${missing} skipped` : ""})`;
+      } else if (missing > 0) {
+        statusEl.textContent = `"${helper.label}": ${missing} target(s) not found on this page`;
+      } else {
+        statusEl.textContent = `"${helper.label}" already set`;
+      }
     }
   }
 
