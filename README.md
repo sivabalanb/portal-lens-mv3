@@ -1,14 +1,29 @@
+<div align="center">
+
 # Portal Lens (MV3 Starter)
 
-A zero-build Manifest V3 Chrome extension starter for fixing third-party websites that hide currency conversions, per-night math, or offer exclusions.
+**A zero-build Manifest V3 Chrome extension starter for fixing third-party websites that hide currency conversions, per-night math, or offer exclusions.**
 
-## What This Is & Why I Built It
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-0284c7?style=flat-square)
+![Zero Build](https://img.shields.io/badge/Build-Zero%20Build%20(Vanilla%20JS)-10b981?style=flat-square)
+![Privacy](https://img.shields.io/badge/Privacy-Local%20Only-0f172a?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-64748b?style=flat-square)
 
-Third-party booking and shopping portals routinely display total stay prices in foreign currencies, bury per-night unit costs, or scatter offer exclusions across fine print. Instead of building a full web app or scraper to compare listings, you can inject a ~150-line vanilla JavaScript overlay directly into the page you are already looking at.
+[Quick Start](#30-second-local-setup) · [In-Page Overlay](#before-vs-after) · [Real-World Presets](#real-world-inspiration-what-worked--honest-caveats) · [Adapt in 3 Min](#adapt-it-to-your-own-portal-in-3-minutes)
 
-This repository generalizes three real-world personal Chrome extensions into one modular, zero-build starter. You can load it unpacked in 30 seconds, test it against a local mock page, and adapt it to any site by swapping a JSON rule config—without touching the DOM engine in `src/content.js`.
+</div>
 
-## Before vs. After (In-Page Overlay)
+---
+
+## Why This Exists
+
+Third-party booking and shopping portals routinely display total stay prices in foreign currencies, bury per-night unit costs, or scatter offer exclusions across fine print. Instead of building a full web app or backend scraper to compare listings, you can inject a ~150-line vanilla JavaScript overlay directly into the page you are already looking at.
+
+This repository generalizes three real-world personal Chrome extensions into one modular, zero-build starter. Load it unpacked in 30 seconds, test it on a local mock page, and adapt it to any site by swapping a JSON rule config—without touching `src/content.js`.
+
+---
+
+## Before vs. After
 
 ```text
 Before (Raw Portal Listing):
@@ -40,37 +55,68 @@ Portal Lens · Currency & Per-Night · 1 = 84.5 INR (+3.5%)
 
 </details>
 
+---
+
+## How It Works
+
+```mermaid
+flowchart LR
+    A[Portal Page DOM] --> B[Debounced MutationObserver]
+    C[chrome.storage.local Preset JSON] --> B
+    B --> D[Currency & Per-Night Math]
+    B --> E[Keyword / Regex Pill Badges]
+    B --> F[Sticky Quick-Filter & Form Helpers]
+```
+
+- **Resilient DOM stamping:** Marks processed nodes with `data-portal-lens-injected` so infinite scroll and SPA re-renders never duplicate badges.
+- **Declarative presets:** Currency math, unit division, return/cap warnings, regex pills, and state-first form helpers are all configured via JSON.
+
+---
+
 ## Real-World Inspiration, What Worked & Honest Caveats
 
-This unified starter distills three personal browser extensions into one declarative engine (`src/content.js`) driven by JSON presets in `examples/`:
-
 | Workflow & Preset | What Worked | Honest Caveats | `manifest.json` Pattern |
-| --- | --- | --- | --- |
-| **Hopper-style booking portals** (`examples/hopper-currency-per-night.json`) | Live INR currency conversion + per-night hotel math + inline filters | Manual FX/markup in popup; DOM classes shift on site updates | `"https://*.hopper.com/*"` |
-| **SmartBuy-style deal & rewards portals** (`examples/smartbuy-deal-finder.json`) | Effective net yield, monthly accelerated-points cap warnings, and fine-print exclusion pills | Manual cap/rate inputs (zero external API calls) | `"https://offers.reward360.in/v2/hotel/*"` |
-| **Thai Airways (Royal Orchid Plus) & redemption forms** (`examples/thai-rop-form-helper.json`) | State-safe auto-fill for repetitive passenger/search fields | Replace dummy placeholders in `examples/` before use; controlled inputs may need selector tweaks | `"https://www.thaiairways.com/*"` |
+| :--- | :--- | :--- | :--- |
+| **Hopper-style booking portals**<br>`examples/hopper-currency-per-night.json` | Live INR currency conversion + per-night hotel math + inline filters | Manual FX/markup in popup; DOM classes shift on site updates | `"https://*.hopper.com/*"` |
+| **SmartBuy-style deal & rewards portals**<br>`examples/smartbuy-deal-finder.json` | Effective net yield, monthly accelerated-points cap warnings, and fine-print exclusion pills | Manual cap/rate inputs (zero external API calls) | `"https://offers.reward360.in/v2/hotel/*"` |
+| **Thai Airways (Royal Orchid Plus) & redemption forms**<br>`examples/thai-rop-form-helper.json` | State-safe auto-fill for repetitive passenger/search fields | Replace dummy placeholders in `examples/` before use; controlled inputs may need selector tweaks | `"https://www.thaiairways.com/*"` |
 
-*(Generic demo presets—`examples/portal-currency-and-per-night.json`, `examples/deal-finder-and-cap-tags.json`, and `examples/booking-form-helper.json`—are also included for testing against `examples/demo-portal.html`.)*
+> [!NOTE]
+> Generic demo presets (`examples/portal-currency-and-per-night.json`, `examples/deal-finder-and-cap-tags.json`, and `examples/booking-form-helper.json`) are also included for testing locally against `examples/demo-portal.html`.
 
-## 30-Second Local Setup (Load Unpacked)
+---
+
+## 30-Second Local Setup
 
 1. Clone or download this repository.
 2. Open `chrome://extensions` in Chrome and enable **Developer mode** (top right).
 3. Click **Load unpacked** and select the `portal-lens-mv3` folder.
 
-To test immediately without logging into any live site:
-1. In `chrome://extensions`, click **Details** on **Portal Lens (MV3 Starter)** and toggle on **Allow access to file URLs**.
+**Test locally without logging into any live site:**
+1. In `chrome://extensions`, open **Details** on **Portal Lens (MV3 Starter)** and toggle on **Allow access to file URLs**.
 2. Open `examples/demo-portal.html` in Chrome.
-3. Click the **Load More Results** button at the bottom of the demo page to verify that the debounced `MutationObserver` stamps new cards without duplicating badges.
+3. Click **Load More Results** at the bottom of the page to verify that the debounced `MutationObserver` stamps new cards without duplicating badges.
+
+---
 
 ## Adapt It to Your Own Portal in 3 Minutes
 
-1. **Inspect one listing card in DevTools:** Right-click a listing card on your target site → **Inspect**, and copy the outer HTML of one card (plus the URL pattern).
-2. **Update `manifest.json`:** Replace `https://*.example-travel-portal.com/*` in `host_permissions` and `content_scripts[0].matches` with your target portal's domain, then click the reload icon on `chrome://extensions`.
-3. **Generate a JSON preset:** Paste your card HTML snippet into the prompt in [`PROMPTS.md`](PROMPTS.md) with any AI coding assistant, then import the resulting JSON in the extension popup (**Import JSON**).
+| Step | Action | File |
+| :--- | :--- | :--- |
+| **1. Inspect** | Right-click one listing card in Chrome → **Inspect** → **Copy outerHTML** | Browser DevTools |
+| **2. Scope** | Replace `https://*.example-travel-portal.com/*` with your target domain and reload the extension | `manifest.json` |
+| **3. Generate** | Paste the card HTML into the prompt in [`PROMPTS.md`](PROMPTS.md), then paste the output into **Import JSON** in the popup | `PROMPTS.md` |
+
+---
 
 ## Privacy & Zero-Backend Guarantee
 
 - **Local-only execution:** All price math, regex matching, and DOM filtering run locally in your browser tab.
 - **Minimal permissions:** `manifest.json` requests only `["storage"]` (`chrome.storage.local`) to save your FX rate, toggles, and active JSON preset.
 - **Zero external calls:** No analytics, no telemetry, no remote API fetches, and no backend server.
+
+---
+
+<div align="center">
+  <sub>MIT License · Built as a zero-build starter for personal browser overlays</sub>
+</div>
