@@ -8,36 +8,49 @@ Third-party booking and shopping portals routinely display total stay prices in 
 
 This repository generalizes three real-world personal Chrome extensions into one modular, zero-build starter. You can load it unpacked in 30 seconds, test it against a local mock page, and adapt it to any site by swapping a JSON rule config—without touching the DOM engine in `src/content.js`.
 
-## What Worked, How It Works & Caveats
+## Before vs. After (In-Page Overlay)
 
-This unified starter generalizes three personal browser extensions into a single zero-build engine (`src/content.js`) driven by declarative JSON presets in `examples/`:
+```text
+Before (Raw Portal Listing):
+Grand Bay Hotel · $520 total (5 nights) · Standard Rate
 
-| Preset File | Portal & Problem Solved | `host_permissions` / `matches` Pattern to Add |
-| --- | --- | --- |
-| `examples/hopper-currency-per-night.json` | **Hopper:** Converts USD to INR, divides stay totals by `checkInDate`/`checkOutDate` nights (skipping explicit `/night` labels), tags hotel chains & widebody/LCC flights, and applies `/air/` vs. hotel return overrides. | `"https://*.hopper.com/*"` |
-| `examples/smartbuy-deal-finder.json` | **SmartBuy:** Targets `div.rounded-xl.bg-white` cards, parses `For X Rooms and Y Nights`, computes accelerated points yield + monthly cap warnings, and tags global hotel chains & separate taxes. | `"https://offers.reward360.in/v2/hotel/*"` |
-| `examples/thai-rop-form-helper.json` | **Thai Airways (ROP):** State-first form helper that checks active classes before clicking **One-way** and **Redeem Miles**, selects the **Star Alliance** radio by label, and dispatches native React/Angular input events for passenger placeholders. | `"https://www.thaiairways.com/*"` |
+After (With Portal Lens MV3):
+Grand Bay Hotel · $520 total · [₹45,240 INR] [₹9,048/night] [Net 12% Yield] [⚠ Monthly Cap: ₹1.2L left]
+```
 
-*(The generic `examples/portal-currency-and-per-night.json`, `examples/deal-finder-and-cap-tags.json`, and `examples/booking-form-helper.json` presets remain included for testing against `examples/demo-portal.html`.)*
+```text
+Injected Sticky #portal-lens-toolbar:
+Portal Lens · Currency & Per-Night · 1 = 84.5 INR (+3.5%)
+[Hide Excluded: OFF] [Tag: All ▾] [Max ₹/night: _____]   Local-only · Zero network calls
+```
 
-**What works well:**
-- Instant client-side math with zero backend or API costs.
-- Strict local storage (`chrome.storage.local` only) with zero external network requests.
-- Resilient `MutationObserver` badge stamping (`data-portal-lens-injected`) that avoids duplicate overlays across dynamic search results and infinite scroll.
+<details>
+<summary>See how a single rule looks (JSON)</summary>
 
-**Honest caveats:**
-- **DOM selector drift:** Travel and bank portals frequently update their HTML and CSS class names (especially hashed classes like `WjTKKjESV0YTRF1xv1MC` or Tailwind wrappers). When a layout changes, selectors in your JSON preset need a quick 2-minute refresh using `PROMPTS.md`.
-- **Manual FX & cap updates:** Because the extension makes zero external API calls for privacy, FX rates, markup percentages, and monthly cap headroom are entered manually in the popup rather than fetched live.
-- **Replace dummy form placeholders:** `examples/thai-rop-form-helper.json` ships with `"FIRSTNAME"`, `"LASTNAME"`, and `"ROP_MEMBER_ID"` placeholders—update those in your local copy or popup JSON editor before using on a live booking form.
-- **Opt-in permissions:** `manifest.json` ships with placeholder domains by default so you explicitly add only the portal URLs you trust.
+```json
+{
+  "id": "multiplier-5x",
+  "label": "5X Multiplier",
+  "pattern": "\\b(partner chain|featured collection|preferred tier)\\b",
+  "flags": "i",
+  "tone": "info",
+  "exclude": false
+}
+```
 
-## Screenshots
+</details>
 
-![Before and After Overlay](docs/before-after.png)
-*Raw portal pricing vs. injected local currency, per-night unit cost, net effective price, and offer/cap pill tags.*
+## Real-World Inspiration, What Worked & Honest Caveats
 
-![Extension Popup Settings](docs/popup-preview.png)
-*Popup controls for live FX rate, markup percentage, return/cap settings, preset switching, and JSON import/export.*
+This unified starter distills three personal browser extensions into one declarative engine (`src/content.js`) driven by JSON presets in `examples/`:
+
+| Workflow & Preset | What Worked | Honest Caveats | `manifest.json` Pattern |
+| --- | --- | --- | --- |
+| **Hopper-style booking portals** (`examples/hopper-currency-per-night.json`) | Live INR currency conversion + per-night hotel math + inline filters | Manual FX/markup in popup; DOM classes shift on site updates | `"https://*.hopper.com/*"` |
+| **SmartBuy-style deal & rewards portals** (`examples/smartbuy-deal-finder.json`) | Effective net yield, monthly accelerated-points cap warnings, and fine-print exclusion pills | Manual cap/rate inputs (zero external API calls) | `"https://offers.reward360.in/v2/hotel/*"` |
+| **Thai Airways (Royal Orchid Plus) & redemption forms** (`examples/thai-rop-form-helper.json`) | State-safe auto-fill for repetitive passenger/search fields | Replace dummy placeholders in `examples/` before use; controlled inputs may need selector tweaks | `"https://www.thaiairways.com/*"` |
+
+*(Generic demo presets—`examples/portal-currency-and-per-night.json`, `examples/deal-finder-and-cap-tags.json`, and `examples/booking-form-helper.json`—are also included for testing against `examples/demo-portal.html`.)*
 
 ## 30-Second Local Setup (Load Unpacked)
 
@@ -49,14 +62,6 @@ To test immediately without logging into any live site:
 1. In `chrome://extensions`, click **Details** on **Portal Lens (MV3 Starter)** and toggle on **Allow access to file URLs**.
 2. Open `examples/demo-portal.html` in Chrome.
 3. Click the **Load More Results** button at the bottom of the demo page to verify that the debounced `MutationObserver` stamps new cards without duplicating badges.
-
-## How the 3 Presets Work
-
-| Preset File | Problem It Solves | Key Features Used |
-| --- | --- | --- |
-| `examples/portal-currency-and-per-night.json` | Foreign-currency portals that hide local billing totals and per-night unit math | FX rate + markup %, per-night division, net return & monthly cap warnings |
-| `examples/deal-finder-and-cap-tags.json` | Listing grids where partner chains, spend tiers, or excluded rates are buried in text | Keyword/regex pill badges, exclusion tagging, client-side **Hide Excluded** filter |
-| `examples/booking-form-helper.json` | Repetitive multi-click search forms that reset on every visit | State-first `formHelpers` button in the sticky toolbar (clicks/checks only if needed) |
 
 ## Adapt It to Your Own Portal in 3 Minutes
 
