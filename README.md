@@ -30,7 +30,7 @@ Before (Raw Portal Listing):
 Grand Bay Hotel · $520 total (5 nights) · Standard Rate
 
 After (With Portal Lens MV3):
-Grand Bay Hotel · $520 total · [₹45,240 INR] [₹9,048/night] [Net 12% Yield] [⚠ Monthly Cap: ₹1.2L left]
+Grand Bay Hotel · $520 total · [₹45,478 INR] [₹9,096/night] [Net 12% Yield] [⚠ Monthly Cap: ₹1.2L left]
 ```
 
 ```text
